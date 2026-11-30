@@ -25,27 +25,27 @@
   },
   {
     "question": "가장 저렴한 CPU 5개 알려줘",
-    "sql": "SELECT m.name, m.brand, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id ORDER BY m.price ASC LIMIT 5"
+    "sql": "SELECT m.module_id, m.name, m.brand, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id ORDER BY m.price ASC LIMIT 5"
   },
   {
     "question": "내장 그래픽이 있는 CPU 중 20만원 이하 제품 보여줘",
-    "sql": "SELECT m.name, m.brand, m.price, c.cores, c.threads FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE c.has_graphics = 1 AND m.price <= 200000 ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, m.brand, m.price, c.cores, c.threads FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE c.has_graphics = 1 AND m.price <= 200000 ORDER BY m.price ASC"
   },
   {
     "question": "인텔 CPU 중 코어가 가장 많은 제품 3개는?",
-    "sql": "SELECT m.name, c.cores, c.threads, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE m.brand = '인텔' ORDER BY c.cores DESC, m.price ASC LIMIT 3"
+    "sql": "SELECT m.module_id, m.name, c.cores, c.threads, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE m.brand = '인텔' ORDER BY c.cores DESC, m.price ASC LIMIT 3"
   },
   {
     "question": "클럭이 가장 높은 CPU 3개 알려줘",
-    "sql": "SELECT m.name, c.clock_speed, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id ORDER BY CAST(REPLACE(c.clock_speed, 'GHz', '') AS DECIMAL(3,1)) DESC, m.price ASC LIMIT 3"
+    "sql": "SELECT m.module_id, m.name, c.clock_speed, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id ORDER BY CAST(REPLACE(c.clock_speed, 'GHz', '') AS DECIMAL(3,1)) DESC, m.price ASC LIMIT 3"
   },
   {
     "question": "TDP 65W 이하인 저전력 CPU를 싼 순서로 보여줘",
-    "sql": "SELECT m.name, c.tdp_watt, c.cores, c.threads, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE c.tdp_watt <= 65 ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, c.tdp_watt, c.cores, c.threads, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE c.tdp_watt <= 65 ORDER BY m.price ASC"
   },
   {
     "question": "오버클럭 가능한 CPU 중 가장 저렴한 3개는?",
-    "sql": "SELECT m.name, c.cores, c.tdp_watt, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE c.overclockable = 1 ORDER BY m.price ASC LIMIT 3"
+    "sql": "SELECT m.module_id, m.name, c.cores, c.tdp_watt, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE c.overclockable = 1 ORDER BY m.price ASC LIMIT 3"
   },
   {
     "question": "i5-13600K는 램 클럭 몇까지 지원해?",
@@ -53,43 +53,43 @@
   },
   {
     "question": "AM5 소켓이면서 DDR5를 지원하는 메인보드를 싼 순서로 보여줘",
-    "sql": "SELECT m.name, m.brand, m.price, mb.chipset, mb.form_factor FROM modules m JOIN main_boards mb ON mb.module_id = m.module_id WHERE mb.socket = 'AM5' AND mb.memory_spec = 'DDR5' ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, m.brand, m.price, mb.chipset, mb.form_factor FROM modules m JOIN main_boards mb ON mb.module_id = m.module_id WHERE mb.socket = 'AM5' AND mb.memory_spec = 'DDR5' ORDER BY m.price ASC"
   },
   {
     "question": "라이젠5 7500F랑 호환되는 메인보드 추천해줘",
-    "sql": "SELECT m.name, m.brand, m.price, mb.chipset, mb.form_factor FROM v_cpu_board_compat v JOIN main_boards mb ON mb.module_id = v.board_id JOIN modules m ON m.module_id = v.board_id WHERE v.cpu_id = (SELECT mc.module_id FROM modules mc JOIN cpus c ON c.module_id = mc.module_id WHERE mc.name LIKE '%7500F%' ORDER BY mc.price ASC LIMIT 1) ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, m.brand, m.price, mb.chipset, mb.form_factor FROM v_cpu_board_compat v JOIN main_boards mb ON mb.module_id = v.board_id JOIN modules m ON m.module_id = v.board_id WHERE v.cpu_id = (SELECT mc.module_id FROM modules mc JOIN cpus c ON c.module_id = mc.module_id WHERE mc.name LIKE '%7500F%' ORDER BY mc.price ASC LIMIT 1) ORDER BY m.price ASC"
   },
   {
     "question": "i5-13600K에 맞는 메인보드를 경고가 적은 순서로 추천해줘",
-    "sql": "SELECT m.name, m.price, mb.chipset, COALESCE(SUM(wr.penalty), 0) AS total_penalty, GROUP_CONCAT(w.warning_code) AS warnings FROM v_cpu_board_compat v JOIN main_boards mb ON mb.module_id = v.board_id JOIN modules m ON m.module_id = v.board_id LEFT JOIN v_cpu_board_warnings w ON w.cpu_id = v.cpu_id AND w.board_id = v.board_id LEFT JOIN warning_rules wr ON wr.warning_code = w.warning_code WHERE v.cpu_id = (SELECT mc.module_id FROM modules mc JOIN cpus c ON c.module_id = mc.module_id WHERE mc.name LIKE '%i5-13600K' LIMIT 1) GROUP BY v.board_id, m.name, m.price, mb.chipset ORDER BY total_penalty ASC, m.price ASC LIMIT 10"
+    "sql": "SELECT m.module_id, m.name, m.price, mb.chipset, COALESCE(SUM(wr.penalty), 0) AS total_penalty, GROUP_CONCAT(w.warning_code) AS warnings FROM v_cpu_board_compat v JOIN main_boards mb ON mb.module_id = v.board_id JOIN modules m ON m.module_id = v.board_id LEFT JOIN v_cpu_board_warnings w ON w.cpu_id = v.cpu_id AND w.board_id = v.board_id LEFT JOIN warning_rules wr ON wr.warning_code = w.warning_code WHERE v.cpu_id = (SELECT mc.module_id FROM modules mc JOIN cpus c ON c.module_id = mc.module_id WHERE mc.name LIKE '%i5-13600K' LIMIT 1) GROUP BY v.board_id, m.name, m.price, mb.chipset ORDER BY total_penalty ASC, m.price ASC LIMIT 10"
   },
   {
     "question": "CPU 오버클럭을 지원하는 메인보드 중 싼 것 5개 보여줘",
-    "sql": "SELECT m.name, mb.chipset, mb.socket, m.price FROM modules m JOIN main_boards mb ON mb.module_id = m.module_id JOIN chipsets ch ON ch.chipset = mb.chipset WHERE ch.supports_cpu_oc = 1 ORDER BY m.price ASC LIMIT 5"
+    "sql": "SELECT m.module_id, m.name, mb.chipset, mb.socket, m.price FROM modules m JOIN main_boards mb ON mb.module_id = m.module_id JOIN chipsets ch ON ch.chipset = mb.chipset WHERE ch.supports_cpu_oc = 1 ORDER BY m.price ASC LIMIT 5"
   },
   {
     "question": "그래픽카드 없이 내장 그래픽으로 쓸 수 있는 메인보드 알려줘",
-    "sql": "SELECT m.name, mb.chipset, mb.socket, m.price FROM modules m JOIN main_boards mb ON mb.module_id = m.module_id WHERE mb.has_video_output = 1 ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, mb.chipset, mb.socket, m.price FROM modules m JOIN main_boards mb ON mb.module_id = m.module_id WHERE mb.has_video_output = 1 ORDER BY m.price ASC"
   },
   {
     "question": "B650 칩셋 메인보드와 호환되는 램을 싼 순서로 보여줘",
-    "sql": "SELECT DISTINCT mr.name, mr.price, r.memory_spec, r.capacity, r.clock, r.package_count FROM v_ram_board_compat v JOIN main_boards mb ON mb.module_id = v.board_id JOIN rams r ON r.module_id = v.ram_id JOIN modules mr ON mr.module_id = v.ram_id WHERE mb.chipset = 'B650' ORDER BY mr.price ASC"
+    "sql": "SELECT DISTINCT mr.module_id, mr.name, mr.price, r.memory_spec, r.capacity, r.clock, r.package_count FROM v_ram_board_compat v JOIN main_boards mb ON mb.module_id = v.board_id JOIN rams r ON r.module_id = v.ram_id JOIN modules mr ON mr.module_id = v.ram_id WHERE mb.chipset = 'B650' ORDER BY mr.price ASC"
   },
   {
     "question": "라이젠7 7800X3D와 쓸 때 경고 없는 램을 싼 순서로 추천해줘",
-    "sql": "SELECT m.name, r.memory_spec, r.capacity, r.clock, r.package_count, m.price FROM v_cpu_ram_compat v JOIN rams r ON r.module_id = v.ram_id JOIN modules m ON m.module_id = v.ram_id WHERE v.cpu_id = (SELECT mc.module_id FROM modules mc JOIN cpus c ON c.module_id = mc.module_id WHERE mc.name LIKE '%7800X3D%' ORDER BY mc.price ASC LIMIT 1) AND NOT EXISTS (SELECT 1 FROM v_cpu_ram_warnings w JOIN warning_rules wr ON wr.warning_code = w.warning_code WHERE w.cpu_id = v.cpu_id AND w.ram_id = v.ram_id AND wr.penalty > 0) ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, r.memory_spec, r.capacity, r.clock, r.package_count, m.price FROM v_cpu_ram_compat v JOIN rams r ON r.module_id = v.ram_id JOIN modules m ON m.module_id = v.ram_id WHERE v.cpu_id = (SELECT mc.module_id FROM modules mc JOIN cpus c ON c.module_id = mc.module_id WHERE mc.name LIKE '%7800X3D%' ORDER BY mc.price ASC LIMIT 1) AND NOT EXISTS (SELECT 1 FROM v_cpu_ram_warnings w JOIN warning_rules wr ON wr.warning_code = w.warning_code WHERE w.cpu_id = v.cpu_id AND w.ram_id = v.ram_id AND wr.penalty > 0) ORDER BY m.price ASC"
   },
   {
     "question": "DDR5 32GB 램 중 가장 저렴한 3개는?",
-    "sql": "SELECT m.name, m.price, r.clock, r.package_count FROM modules m JOIN rams r ON r.module_id = m.module_id WHERE r.memory_spec = 'DDR5' AND r.capacity = 32 ORDER BY m.price ASC LIMIT 3"
+    "sql": "SELECT m.module_id, m.name, m.price, r.clock, r.package_count FROM modules m JOIN rams r ON r.module_id = m.module_id WHERE r.memory_spec = 'DDR5' AND r.capacity = 32 ORDER BY m.price ASC LIMIT 3"
   },
   {
     "question": "VRAM 16GB 이상인 그래픽카드를 가격 낮은 순으로 보여줘",
-    "sql": "SELECT m.name, g.chipset, g.memory_type, g.memory_capacity, m.price FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.memory_capacity >= 16 ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, g.chipset, g.memory_type, g.memory_capacity, m.price FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.memory_capacity >= 16 ORDER BY m.price ASC"
   },
   {
     "question": "길이가 300mm 이하인 그래픽카드 알려줘",
-    "sql": "SELECT m.name, g.chipset, g.length_mm, m.price FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.length_mm <= 300 ORDER BY g.length_mm ASC"
+    "sql": "SELECT m.module_id, m.name, g.chipset, g.length_mm, m.price FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.length_mm <= 300 ORDER BY g.length_mm ASC"
   },
   {
     "question": "그래픽카드 칩셋별 최저가를 보여줘",
@@ -97,30 +97,30 @@
   },
   {
     "question": "RTX 5070에 맞는 파워 추천해줘",
-    "sql": "SELECT m.name, m.price, p.rated_power, p.certification, p.has_16pin, p.pcie_8pin_count FROM power p JOIN modules m ON m.module_id = p.module_id WHERE p.module_id IN (SELECT v.power_id FROM v_gpu_power_compat v JOIN graphic_cards g ON g.module_id = v.gpu_id WHERE g.chipset = 'GeForce RTX 5070' GROUP BY v.power_id HAVING COUNT(*) = (SELECT COUNT(*) FROM graphic_cards WHERE chipset = 'GeForce RTX 5070')) ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, m.price, p.rated_power, p.certification, p.has_16pin, p.pcie_8pin_count FROM power p JOIN modules m ON m.module_id = p.module_id WHERE p.module_id IN (SELECT v.power_id FROM v_gpu_power_compat v JOIN graphic_cards g ON g.module_id = v.gpu_id WHERE g.chipset = 'GeForce RTX 5070' GROUP BY v.power_id HAVING COUNT(*) = (SELECT COUNT(*) FROM graphic_cards WHERE chipset = 'GeForce RTX 5070')) ORDER BY m.price ASC"
   },
   {
     "question": "16핀 커넥터가 있는 1000W 이상 파워 알려줘",
-    "sql": "SELECT m.name, p.rated_power, p.certification, p.pcie_8pin_count, m.price FROM modules m JOIN power p ON p.module_id = m.module_id WHERE p.has_16pin = 1 AND p.rated_power >= 1000 ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, p.rated_power, p.certification, p.pcie_8pin_count, m.price FROM modules m JOIN power p ON p.module_id = m.module_id WHERE p.has_16pin = 1 AND p.rated_power >= 1000 ORDER BY m.price ASC"
   },
   {
     "question": "정격 출력 750W 이상이고 골드 등급 이상인 파워를 보여줘",
-    "sql": "SELECT m.name, p.rated_power, p.certification, m.price FROM modules m JOIN power p ON p.module_id = m.module_id WHERE p.rated_power >= 750 AND p.certification IN ('80PLUS GOLD', '80PLUS PLATINUM', '80PLUS TITANIUM') ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, p.rated_power, p.certification, m.price FROM modules m JOIN power p ON p.module_id = m.module_id WHERE p.rated_power >= 750 AND p.certification IN ('80PLUS GOLD', '80PLUS PLATINUM', '80PLUS TITANIUM') ORDER BY m.price ASC"
   },
   {
     "question": "1TB 이상 SSD 중 읽기 속도가 가장 빠른 3개는?",
-    "sql": "SELECT m.name, s.capacity, s.read_speed, m.price FROM modules m JOIN ssds s ON s.module_id = m.module_id WHERE s.capacity >= 960 ORDER BY s.read_speed DESC LIMIT 3"
+    "sql": "SELECT m.module_id, m.name, s.capacity, s.read_speed, m.price FROM modules m JOIN ssds s ON s.module_id = m.module_id WHERE s.capacity >= 960 ORDER BY s.read_speed DESC LIMIT 3"
   },
   {
     "question": "10만원 이하 M.2 SSD 보여줘",
-    "sql": "SELECT m.name, s.capacity, s.read_speed, s.write_speed, m.price FROM modules m JOIN ssds s ON s.module_id = m.module_id WHERE s.form_factor = 'M.2 2280' AND m.price <= 100000 ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, s.capacity, s.read_speed, s.write_speed, m.price FROM modules m JOIN ssds s ON s.module_id = m.module_id WHERE s.form_factor = 'M.2 2280' AND m.price <= 100000 ORDER BY m.price ASC"
   },
   {
     "question": "8TB 이상 HDD 중 가장 저렴한 제품은?",
-    "sql": "SELECT m.name, h.capacity, h.rpm, m.price FROM modules m JOIN hdds h ON h.module_id = m.module_id WHERE h.capacity >= 8 ORDER BY m.price ASC LIMIT 1"
+    "sql": "SELECT m.module_id, m.name, h.capacity, h.rpm, m.price FROM modules m JOIN hdds h ON h.module_id = m.module_id WHERE h.capacity >= 8 ORDER BY m.price ASC LIMIT 1"
   },
   {
     "question": "27인치 이상 QHD 144Hz 이상 모니터 보여줘",
-    "sql": "SELECT m.name, mo.screen_size, mo.resolution, mo.refresh_rate, mo.panel_type, m.price FROM modules m JOIN monitors mo ON mo.module_id = m.module_id WHERE mo.screen_size >= 27 AND mo.resolution = '2560x1440' AND mo.refresh_rate >= 144 ORDER BY m.price ASC"
+    "sql": "SELECT m.module_id, m.name, mo.screen_size, mo.resolution, mo.refresh_rate, mo.panel_type, m.price FROM modules m JOIN monitors mo ON mo.module_id = m.module_id WHERE mo.screen_size >= 26.8 AND mo.resolution = 'QHD (2560x1440)' AND mo.refresh_rate >= 144 ORDER BY m.price ASC"
   }
 ]
