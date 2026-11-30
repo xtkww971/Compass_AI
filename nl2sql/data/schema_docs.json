@@ -45,7 +45,7 @@
       {"name": "memory_slots", "type": "INTEGER", "description": "메모리 슬롯 개수 (2 또는 4)"},
       {"name": "max_memory_gb", "type": "INTEGER", "description": "보드가 지원하는 최대 메모리 총 용량, 단위 GB (64, 96, 128, 192, 256). 모르면 NULL. 램 총 용량(capacity × 수량)이 이 값 이하여야 함"},
       {"name": "has_video_output", "type": "BIT", "description": "보드 후면 영상 출력 단자(HDMI/DP) 유무 (1=있음, 0=없음). 모르면 NULL. 그래픽카드 없이 내장 그래픽을 쓰려면 1이어야 함"},
-      {"name": "chipset", "type": "TEXT", "description": "칩셋명, chipsets.chipset 참조. AMD AM5: A620, B840, B650, B650E, B850, X670, X670E, X870, X870E / AMD AM4: A520, B450, B550, X570 / 인텔 LGA1700: H610, B660, B760, H670, H770, Z690, Z790"}
+      {"name": "chipset", "type": "TEXT", "description": "칩셋명, chipsets.chipset 참조. AMD AM5: A620, B840, B650, B650E, B850, X670, X670E, X870, X870E / AMD AM4: A520, B450, B550, X570 / 인텔 LGA1700: H610, B660, B760, H670, H770, Z690, Z790. '하이엔드·고급형' 은 제조사 최상위 칩셋인 X 계열(AMD)·Z 계열(인텔)을 뜻한다: chipset LIKE 'X%' OR chipset LIKE 'Z%'. 메인보드는 performance_score 가 없어 등급을 점수로 정하지 않는다"}
     ]
   },
   {
@@ -116,7 +116,7 @@
       {"name": "screen_size", "type": "DECIMAL(3,1)", "description": "화면 크기, 단위 인치 (23.8~55.0, 소수 한 자리). 'N인치' 제품 중 소수 크기로 저장된 것이 있다 (23.8·24.5 → 24인치급). 'N인치' 조건은 = 로 찾지 말고 screen_size >= N - 0.2 AND screen_size < N + 1 로 찾는다 (예: 24인치 → screen_size >= 23.8 AND screen_size < 25, 27인치 → screen_size >= 26.8 AND screen_size < 28). 'N인치 이상'은 screen_size >= N - 0.2 로 찾는다"},
       {"name": "resolution", "type": "TEXT", "description": "해상도. '이름 (가로x세로)' 형식으로 저장: 'FHD (1920x1080)', 'WFHD (2560x1080)', 'QHD (2560x1440)', 'WQHD (3440x1440)', '4K UHD (3840x2160)', 'DQHD (5120x1440)'. resolution = '3840x2160' 처럼 쓰면 0행이 되므로 resolution LIKE '%3840x2160%' 처럼 가로x세로로 찾는다. 4K/UHD → 3840x2160, QHD → 2560x1440, FHD → 1920x1080"},
       {"name": "panel_type", "type": "TEXT", "description": "패널 종류 (IPS, VA, OLED, TN)"},
-      {"name": "refresh_rate", "type": "INTEGER", "description": "주사율, 단위 Hz (60~500)"},
+      {"name": "refresh_rate", "type": "INTEGER", "description": "주사율, 단위 Hz (60~500). '게이밍 모니터' 는 144 이상으로 본다 (제품명에서 '게이밍' 을 찾지 않는다)"},
       {"name": "aspect_ratio", "type": "TEXT", "description": "화면 비율 (16:9, 21:9, 32:9)"}
     ]
   },
