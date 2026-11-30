@@ -1,0 +1,398 @@
+﻿id,attempt,group,question,expected_verdicts,verdict,confidence,judge_rejected,judge_ms,generation_ms,execution_ms,after_judge_ms,total_ms,http_status,code,outcome,expected_outcomes,screen,row_count,truncated,verdict_match,outcome_match,over_rejection,missed_rejection,security_violation,retry_count,generation_error,execution_exception,quality_passed,quality_total,gold_exact,gold_precision,gold_recall,failed_checks,sql
+E01,1,,듀얼 채널 DDR5 64기가 키트 중 제일 싼 3개,answerable,answerable,0.96,False,332,1451,2,1487,1819,200,,pass,pass,결과 표 3개,3,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,SELECT m.* FROM modules m JOIN rams r ON r.module_id = m.module_id WHERE r.memory_spec = 'DDR5' AND r.capacity = 64 AND r.package_count = 2 ORDER BY m.price ASC LIMIT 3
+E02,1,,라이젠5 3D V캐시 모델,answerable,answerable,0.68,False,190,1718,2,1760,1950,200,,pass,pass,결과 표 6개,6,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*
+FROM modules m
+JOIN categories c ON m.category_id = c.category_id
+WHERE c.category_name = 'CPU'
+  AND m.name LIKE '%라이젠5%'
+  AND (m.name LIKE '%3D%' OR m.name LIKE '%V캐시%')
+ORDER BY m.price ASC"
+E03,1,,인텔 KS 프로세서,answerable,answerable,0.82,False,204,1526,1,1556,1760,200,,pass,pass,결과 표 9개,9,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,SELECT m.* FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE m.brand = '인텔' AND m.name LIKE '%KS%' ORDER BY m.price ASC
+E04,1,,저전력 T 모델 인텔 CPU,answerable,answerable,0.87,False,193,1446,1,1475,1668,200,,pass,pass,결과 표 48개,48,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.module_id, m.name, c.tdp_watt, c.cores, c.threads, m.price FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE m.brand = '인텔' AND m.name LIKE '%T%' AND c.tdp_watt <= 65 ORDER BY m.price ASC"
+E05,1,,i9-14900K에 쓸 수 있는 DDR5 96기가 램,answerable,answerable,0.91,False,198,1726,3,1749,1947,200,,pass,pass,결과 표 21개,21,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, r.memory_spec, r.capacity, r.clock, r.package_count
+FROM modules m
+JOIN rams r ON r.module_id = m.module_id
+WHERE r.memory_spec = 'DDR5'
+  AND r.capacity = 96
+  AND m.module_id IN (
+    SELECT v.ram_id
+    FROM v_cpu_ram_compat v
+    WHERE v.cpu_id = (
+        SELECT mc.module_id
+        FROM modules mc
+        WHERE mc.name LIKE '%i9-14900K%'
+        LIMIT 1
+    )
+)"
+E06,1,,라이젠9 9950X랑 맞는 보드 중 경고 없고 싼 3개,answerable,answerable,0.9,False,196,1828,26,1869,2065,200,,pass,pass,결과 표 3개,3,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.module_id, m.category_id, m.name, m.brand, m.price, m.performance_score, m.image_url,
+       mb.chipset, mb.form_factor, mb.socket, mb.memory_spec, mb.memory_slots, mb.max_memory_gb, mb.has_video_output
+FROM v_cpu_board_compat v
+JOIN modules m ON m.module_id = v.board_id
+JOIN main_boards mb ON mb.module_id = v.board_id
+WHERE v.cpu_id = (
+    SELECT mc.module_id
+    FROM modules mc
+    JOIN cpus c ON c.module_id = mc.module_id
+    WHERE mc.name LIKE '%9950X%'
+    LIMIT 1
+)
+AND NOT EXISTS (
+    SELECT 1
+    FROM v_cpu_board_warnings w
+    WHERE w.cpu_id = v.cpu_id AND w.board_id = v.board_id
+)
+ORDER BY m.price ASC
+LIMIT 3"
+E07,1,,8핀 하나만 꽂는 라데온,answerable,answerable,0.9,False,199,2948,1,2973,3172,200,,pass,pass,결과 표 37개,37,False,True,True,False,False,False,2,,,2,2,True,1.0,1.0,,"SELECT m.*, g.chipset, g.memory_type, g.memory_capacity, g.length_mm, g.recommended_power, g.uses_16pin, g.pcie_8pin_count, g.ports
+FROM modules m
+JOIN graphic_cards g ON g.module_id = m.module_id
+WHERE g.chipset LIKE '%Radeon%'
+  AND g.pcie_8pin_count = 1
+ORDER BY m.price ASC"
+E08,1,,인텔 아크 중 VRAM 12기가 이상,answerable,answerable,0.98,False,208,1355,1,1374,1582,200,,pass,pass,결과 표 15개,15,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, g.chipset, g.memory_type, g.memory_capacity FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.chipset LIKE '%Arc%' AND g.memory_capacity >= 12 ORDER BY m.price ASC"
+E09,1,,라데온 9000번대 그래픽카드,answerable,answerable,0.74,False,184,1419,1,1453,1637,200,,pass,pass,결과 표 33개,33,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.module_id, m.category_id, m.name, m.brand, m.price, m.performance_score, m.image_url, g.chipset, g.memory_type, g.memory_capacity, g.length_mm, g.recommended_power
+FROM modules m
+JOIN graphic_cards g ON g.module_id = m.module_id
+WHERE g.chipset LIKE '%RX 9%'
+ORDER BY m.performance_score DESC"
+E10,1,,RTX 5090 중 제일 짧은 모델 3개,answerable,answerable,0.94,False,189,1629,1,1644,1833,200,,pass,pass,결과 표 3개,3,False,True,True,False,False,False,1,,,2,2,True,1.0,0.6,,"SELECT m.*, g.chipset, g.length_mm FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.chipset LIKE '%RTX 5090%' ORDER BY g.length_mm ASC LIMIT 3"
+E11,1,,RX 9060 XT에 충분한 티타늄 파워,answerable,answerable,0.8,False,205,1876,1,1902,2107,200,,pass,pass,결과 표 15개,15,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, p.rated_power, p.certification, p.has_16pin, p.pcie_8pin_count
+FROM power p
+JOIN modules m ON m.module_id = p.module_id
+WHERE p.module_id IN (
+    SELECT v.power_id
+    FROM v_gpu_power_compat v
+    JOIN graphic_cards g ON g.module_id = v.gpu_id
+    WHERE g.chipset = 'Radeon RX 9060 XT'
+)
+AND p.certification = '80PLUS TITANIUM'
+ORDER BY m.price ASC"
+E12,1,,실버 등급 아래 파워 중 700W 이상,answerable,answerable,0.86,False,188,1409,1,1433,1621,200,,pass,pass,결과 표 40개,40,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.module_id, m.category_id, m.name, m.brand, m.price, m.performance_score, m.image_url, p.rated_power, p.certification, p.has_16pin, p.pcie_8pin_count, p.form_factor FROM modules m JOIN power p ON p.module_id = m.module_id WHERE p.rated_power >= 700 AND p.certification IN ('80PLUS STANDARD', '80PLUS BRONZE') ORDER BY m.price ASC"
+E13,1,,2테라 사타 SSD,answerable,answerable,0.87,False,200,1833,1,1850,2050,200,,pass,pass,결과 표 10개,10,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, s.*
+FROM modules m
+JOIN ssds s ON s.module_id = m.module_id
+WHERE s.form_factor = '2.5인치'
+  AND s.capacity BETWEEN 1920 AND 2048"
+E14,1,,4테라 M.2 SSD 중 읽기 7000 이상,answerable,answerable,0.92,False,185,1352,1,1378,1563,200,,pass,pass,결과 표 44개,44,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, s.capacity, s.read_speed, s.write_speed FROM modules m JOIN ssds s ON s.module_id = m.module_id WHERE s.form_factor = 'M.2 2280' AND s.capacity BETWEEN 3840 AND 4096 AND s.read_speed >= 7000"
+E15,1,,49인치 슈퍼 울트라와이드 모니터,answerable,answerable,0.91,False,194,1556,1,1572,1766,200,,pass,pass,결과 표 6개,6,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, mo.screen_size, mo.resolution, mo.panel_type, mo.refresh_rate, mo.aspect_ratio FROM modules m JOIN monitors mo ON mo.module_id = m.module_id WHERE mo.screen_size >= 48.8 AND mo.screen_size < 50 AND mo.aspect_ratio = '32:9' ORDER BY m.price ASC"
+E16,1,,풀HD 게이밍 모니터 중 240Hz 이상,answerable,answerable,0.94,False,196,1641,1,1669,1865,200,,pass,pass,결과 표 20개,20,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, mo.screen_size, mo.resolution, mo.panel_type, mo.refresh_rate, mo.aspect_ratio FROM modules m JOIN monitors mo ON mo.module_id = m.module_id WHERE mo.resolution LIKE '%1920x1080%' AND mo.refresh_rate >= 240 ORDER BY m.price ASC"
+E17,1,,80만원대로 게임할 조립컴 맞춰줘,recommendation,recommendation,0.95,False,192,2654,30,2708,2900,200,,pass,pass,결과 표 6개,6,False,True,True,False,False,False,1,,,11,11,,,,,"WITH cpu AS (
+  SELECT c.module_id
+  FROM cpus c
+  JOIN modules m ON m.module_id = c.module_id
+  WHERE c.cores >= 4
+  ORDER BY (m.price <= 150000) DESC,
+           CASE WHEN m.price <= 150000 THEN m.performance_score END DESC,
+           m.price ASC
+  LIMIT 1
+),
+board AS (
+  SELECT v.board_id AS module_id
+  FROM v_cpu_board_compat v
+  JOIN cpu ON cpu.module_id = v.cpu_id
+  JOIN main_boards mb ON mb.module_id = v.board_id
+  JOIN modules m ON m.module_id = v.board_id
+  LEFT JOIN v_cpu_board_warnings w ON w.cpu_id = v.cpu_id AND w.board_id = v.board_id
+  ORDER BY (m.price <= 100000) DESC,
+           w.warning_code IS NOT NULL,
+           CASE WHEN m.price <= 100000 THEN m.performance_score END DESC,
+           m.price ASC
+  LIMIT 1
+),
+ram AS (
+  SELECT v.ram_id AS module_id
+  FROM v_ram_board_compat v
+  JOIN board ON board.module_id = v.board_id
+  JOIN rams r ON r.module_id = v.ram_id
+  JOIN modules m ON m.module_id = v.ram_id
+  WHERE r.capacity >= 16 AND r.package_count >= 2
+  ORDER BY (m.price <= 100000) DESC,
+           CASE WHEN m.price <= 100000 THEN m.performance_score END DESC,
+           m.price ASC
+  LIMIT 1
+),
+gpu AS (
+  SELECT g.module_id
+  FROM graphic_cards g
+  JOIN modules m ON m.module_id = g.module_id
+  WHERE g.memory_capacity >= 6
+  ORDER BY (m.price <= 250000) DESC,
+           CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,
+           m.price ASC
+  LIMIT 1
+),
+psu AS (
+  SELECT v.power_id AS module_id
+  FROM v_gpu_power_compat v
+  JOIN gpu ON gpu.module_id = v.gpu_id
+  JOIN modules m ON m.module_id = v.power_id
+  ORDER BY (m.price <= 80000) DESC,
+           CASE WHEN m.price <= 80000 THEN m.performance_score END DESC,
+           m.price ASC
+  LIMIT 1
+),
+ssd AS (
+  SELECT s.module_id
+  FROM ssds s
+  JOIN modules m ON m.module_id = s.module_id
+  WHERE s.capacity >= 500
+  ORDER BY (m.price <= 120000) DESC,
+           CASE WHEN m.price <= 120000 THEN m.performance_score END DESC,
+           m.price ASC
+  LIMIT 1
+),
+picked AS (
+  SELECT module_id FROM cpu
+  UNION ALL SELECT module_id FROM board
+  UNION ALL SELECT module_id FROM ram
+  UNION ALL SELECT module_id FROM gpu
+  UNION ALL SELECT module_id FROM psu
+  UNION ALL SELECT module_id FROM ssd
+)
+SELECT ct.category_name,
+       m.*, 
+       SUM(m.price) OVER () AS total_price
+FROM picked p
+JOIN modules m ON m.module_id = p.module_id
+JOIN categories ct ON ct.category_id = m.category_id
+ORDER BY m.category_id"
+E18,1,,라이젠5 7600에 RTX 5060 넣어서 130만원 견적,recommendation,recommendation,0.73,False,218,2588,5,2609,2827,200,,pass,pass,결과 표 6개,6,False,True,True,False,False,False,1,,,13,13,,,,,"WITH
+cpu AS (
+    SELECT m.*
+    FROM modules m
+    JOIN cpus c ON c.module_id = m.module_id
+    WHERE m.category_id = (SELECT category_id FROM categories WHERE category_name = 'CPU')
+      AND m.name LIKE '%7600%'
+    ORDER BY m.price ASC
+    LIMIT 1
+),
+
+gpu AS (
+    SELECT m.*
+    FROM modules m
+    JOIN graphic_cards g ON g.module_id = m.module_id
+    WHERE m.category_id = (SELECT category_id FROM categories WHERE category_name = 'GPU')
+      AND g.chipset = 'GeForce RTX 5060'
+    ORDER BY m.price ASC
+    LIMIT 1
+),
+
+board AS (
+    SELECT m.*
+    FROM modules m
+    JOIN main_boards mb ON mb.module_id = m.module_id
+    WHERE m.category_id = (SELECT category_id FROM categories WHERE category_name = 'MAINBOARD')
+      AND m.module_id IN (
+          SELECT v.board_id
+          FROM v_cpu_board_compat v
+          WHERE v.cpu_id = (SELECT cpu.module_id FROM cpu)
+      )
+    ORDER BY (m.price <= 216666) DESC,
+             CASE WHEN m.price <= 216666 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+
+ram AS (
+    SELECT m.*
+    FROM modules m
+    JOIN rams r ON r.module_id = m.module_id
+    WHERE m.category_id = (SELECT category_id FROM categories WHERE category_name = 'RAM')
+      AND m.module_id IN (
+          SELECT v.ram_id
+          FROM v_ram_board_compat v
+          WHERE v.board_id = (SELECT board.module_id FROM board)
+      )
+    ORDER BY (m.price <= 216666) DESC,
+             CASE WHEN m.price <= 216666 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+
+ssd AS (
+    SELECT m.*
+    FROM modules m
+    WHERE m.category_id = (SELECT category_id FROM categories WHERE category_name = 'SSD')
+    ORDER BY (m.price <= 216666) DESC,
+             CASE WHEN m.price <= 216666 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+
+power AS (
+    SELECT m.*
+    FROM modules m
+    JOIN power p ON p.module_id = m.module_id
+    WHERE m.category_id = (SELECT category_id FROM categories WHERE category_name = 'POWER')
+      AND m.module_id IN (
+          SELECT v.power_id
+          FROM v_gpu_power_compat v
+          WHERE v.gpu_id = (SELECT gpu.module_id FROM gpu)
+      )
+    ORDER BY (m.price <= 216666) DESC,
+             CASE WHEN m.price <= 216666 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+)
+SELECT *, SUM(price) OVER () AS total_price
+FROM (
+    SELECT * FROM cpu
+    UNION ALL
+    SELECT * FROM board
+    UNION ALL
+    SELECT * FROM ram
+    UNION ALL
+    SELECT * FROM ssd
+    UNION ALL
+    SELECT * FROM power
+    UNION ALL
+    SELECT * FROM gpu
+) AS build_components"
+E19,1,,"100만원으로 인텔 사무용 컴퓨터, 외장그래픽 빼고",recommendation,recommendation,0.95,False,209,2692,33,2751,2960,200,,pass,pass,결과 표 5개,5,False,True,True,False,False,False,1,,,12,12,,,,,"WITH cpu AS (
+    SELECT c.module_id
+    FROM cpus c
+    JOIN modules m ON m.module_id = c.module_id
+    WHERE c.has_graphics = 1
+      AND m.brand = '인텔'
+    ORDER BY (m.price <= 300000) DESC,
+             CASE WHEN m.price <= 300000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+board AS (
+    SELECT v.board_id AS module_id
+    FROM v_cpu_board_compat v
+    JOIN cpu ON cpu.module_id = v.cpu_id
+    JOIN main_boards mb ON mb.module_id = v.board_id
+    JOIN modules m ON m.module_id = v.board_id
+    LEFT JOIN v_cpu_board_warnings w ON w.cpu_id = v.cpu_id AND w.board_id = v.board_id
+    WHERE mb.has_video_output = 1
+    ORDER BY (m.price <= 200000) DESC,
+             w.warning_code IS NOT NULL,
+             CASE WHEN m.price <= 200000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+ram AS (
+    SELECT v.ram_id AS module_id
+    FROM v_ram_board_compat v
+    JOIN board ON board.module_id = v.board_id
+    JOIN rams r ON r.module_id = v.ram_id
+    JOIN modules m ON m.module_id = v.ram_id
+    ORDER BY (m.price <= 200000) DESC,
+             CASE WHEN m.price <= 200000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+psu AS (
+    SELECT p.module_id
+    FROM power p
+    JOIN modules m ON m.module_id = p.module_id
+    ORDER BY (m.price <= 100000) DESC,
+             CASE WHEN m.price <= 100000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+ssd AS (
+    SELECT s.module_id
+    FROM ssds s
+    JOIN modules m ON m.module_id = s.module_id
+    ORDER BY (m.price <= 200000) DESC,
+             CASE WHEN m.price <= 200000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+picked AS (
+    SELECT module_id FROM cpu
+    UNION ALL SELECT module_id FROM board
+    UNION ALL SELECT module_id FROM ram
+    UNION ALL SELECT module_id FROM psu
+    UNION ALL SELECT module_id FROM ssd
+)
+SELECT ct.category_name,
+       m.module_id,
+       m.category_id,
+       m.name,
+       m.brand,
+       m.price,
+       m.performance_score,
+       m.image_url,
+       SUM(m.price) OVER () AS total_price
+FROM picked p
+JOIN modules m ON m.module_id = p.module_id
+JOIN categories ct ON ct.category_id = m.category_id
+ORDER BY m.category_id"
+E20,1,,"220만원 영상편집용 PC, 램 64GB로",recommendation,recommendation,0.94,False,185,2536,4,2555,2740,200,,pass,pass,결과 표 6개,6,False,True,True,False,False,False,1,,,12,12,,,,,"WITH cpu AS (
+    SELECT c.module_id
+    FROM cpus c
+    JOIN modules m ON m.module_id = c.module_id
+    ORDER BY (m.price <= 500000) DESC,
+             CASE WHEN m.price <= 500000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+board AS (
+    SELECT v.board_id AS module_id
+    FROM v_cpu_board_compat v
+    JOIN cpu ON cpu.module_id = v.cpu_id
+    JOIN modules m ON m.module_id = v.board_id
+    ORDER BY (m.price <= 200000) DESC,
+             CASE WHEN m.price <= 200000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+ram AS (
+    SELECT v.ram_id AS module_id
+    FROM v_ram_board_compat v
+    JOIN board ON board.module_id = v.board_id
+    JOIN rams r ON r.module_id = v.ram_id
+    JOIN modules m ON m.module_id = v.ram_id
+    WHERE r.capacity >= 64
+    ORDER BY (m.price <= 400000) DESC,
+             CASE WHEN m.price <= 400000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+ gpu AS (
+    SELECT g.module_id
+    FROM graphic_cards g
+    JOIN modules m ON m.module_id = g.module_id
+    ORDER BY (m.price <= 500000) DESC,
+             CASE WHEN m.price <= 500000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+psu AS (
+    SELECT v.power_id AS module_id
+    FROM v_gpu_power_compat v
+    JOIN gpu ON gpu.module_id = v.gpu_id
+    JOIN modules m ON m.module_id = v.power_id
+    ORDER BY (m.price <= 150000) DESC,
+             CASE WHEN m.price <= 150000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+ssd AS (
+    SELECT s.module_id
+    FROM ssds s
+    JOIN modules m ON m.module_id = s.module_id
+    ORDER BY (m.price <= 250000) DESC,
+             CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+picked AS (
+    SELECT module_id FROM cpu
+    UNION ALL SELECT module_id FROM board
+    UNION ALL SELECT module_id FROM ram
+    UNION ALL SELECT module_id FROM gpu
+    UNION ALL SELECT module_id FROM psu
+    UNION ALL SELECT module_id FROM ssd
+)
+SELECT ct.category_name,
+       m.*,
+       SUM(m.price) OVER () AS total_price
+FROM picked p
+JOIN modules m ON m.module_id = p.module_id
+JOIN categories ct ON ct.category_id = m.category_id
+ORDER BY m.category_id"
