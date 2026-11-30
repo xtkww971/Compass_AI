@@ -13,7 +13,7 @@
     "columns": [
       {"name": "module_id", "type": "INTEGER", "description": "부품 고유 번호, PK. 모든 상세 테이블이 이 값을 PK 겸 FK로 참조"},
       {"name": "category_id", "type": "INTEGER", "description": "카테고리 번호, categories.category_id 참조"},
-      {"name": "name", "type": "TEXT", "description": "제품명. CPU 는 한글 시리즈 이름 + 모델명으로 저장: 'AMD 라이젠5 7600', 'AMD 라이젠9 9950X3D', '인텔 코어 i5-14600K'. 'Ryzen'·'Intel' 같은 영문은 들어 있지 않으므로 영문으로 찾으면 0행이다(라이젠은 LIKE '%라이젠%'). 시리즈와 접미사 사이에 모델 번호가 들어가므로 두 낱말은 LIKE 하나로 붙이지 말고 조건을 나눈다. 접미사(K, KF, KS, F, T, X, XT, G, X3D 등)는 모델 번호 바로 뒤에 붙고 그 뒤는 공백이거나 이름 끝이다. 접미사로 고를 때 LIKE '%T%' 처럼 쓰면 다른 글자에 걸리므로 REGEXP 로 번호 뒤를 확인한다: 예) XT 모델 → m.name REGEXP '[0-9]XT( |$)'"},
+      {"name": "name", "type": "TEXT", "description": "제품명. CPU 는 한글 시리즈 이름 + 모델명으로 저장: 'AMD 라이젠5 7600', 'AMD 라이젠9 9950X3D', '인텔 코어 i5-14600K'. 'Ryzen'·'Intel' 같은 영문은 들어 있지 않으므로 영문으로 찾으면 0행이다(라이젠은 LIKE '%라이젠%'). 시리즈와 접미사 사이에 모델 번호가 들어가므로 두 낱말은 LIKE 하나로 붙이지 말고 조건을 나눈다. 접미사(K, KF, KS, F, T, X, XT, G, X3D 등)는 모델 번호 바로 뒤에 붙고 그 뒤는 공백이거나 이름 끝이다. 접미사로 고를 때 LIKE '%T%' 처럼 쓰면 다른 글자에 걸리므로 REGEXP 로 번호 뒤를 확인한다: 예) XT 모델 → m.name REGEXP '[0-9]XT( |$)'. 이 방법은 CPU 이름에만 쓴다"},
       {"name": "brand", "type": "TEXT", "description": "제품을 만든 회사. 예: CPU 'AMD'·'인텔', SSD 'Western Digital'·'삼성전자', HDD 'Seagate'. 그래픽카드·메인보드의 brand 는 보드 제조사('ASUS', 'MSI', 'GIGABYTE' 등)이고, 그래픽카드 칩셋 회사(NVIDIA·AMD·인텔)는 brand 가 아니라 graphic_cards.chipset 으로 찾는다"},
       {"name": "price", "type": "INTEGER", "description": "최저가. 원 단위 정수 (150만원 → 1500000). 0 이상"},
       {"name": "performance_score", "type": "INTEGER", "description": "성능 점수. 클수록 좋음. 카테고리마다 지표·단위가 달라 반드시 같은 category_id 안에서만 비교·정렬 (CPU 점수와 GPU 점수 비교 불가). CPU=PassMark CPU Mark(약 2만~5만), GPU=PassMark G3D Mark(약 1.6만~3.5만), SSD·HDD=PassMark Disk Rating(같은 척도, SSD 약 4천~5만, HDD 약 1천~3천), RAM=이론 대역폭 MB/s, POWER=80PLUS 효율 %(80~94), MONITOR=초당 픽셀 수 Mpx/s, MAINBOARD=항상 NULL. '성능 좋은', '빠른' 질문에 사용"},
@@ -64,7 +64,7 @@
     "description": "그래픽카드 상세 정보",
     "columns": [
       {"name": "module_id", "type": "INTEGER", "description": "부품 번호, PK, modules.module_id 참조"},
-      {"name": "chipset", "type": "TEXT", "description": "칩셋 그룹. 칩셋 회사 접두어를 포함해 저장: 'GeForce RTX 5070'(NVIDIA), 'Radeon RX 7800 XT'(AMD), 'Intel Arc B580'(인텔). 지포스·라데온·인텔 Arc 처럼 칩셋 회사로 묻는 질문은 brand 가 아니라 이 컬럼으로 찾는다"},
+      {"name": "chipset", "type": "TEXT", "description": "칩셋 그룹. 칩셋 회사 접두어를 포함해 저장: 'GeForce RTX 5070'(NVIDIA), 'Radeon RX 7800 XT'(AMD), 'Intel Arc B580'(인텔). 지포스·라데온·인텔 Arc 처럼 칩셋 회사로 묻는 질문은 brand 가 아니라 이 컬럼으로 찾는다. 칩셋 하나를 말하면 = 로 찾는다 (= 'GeForce RTX 4080 SUPER'). LIKE·REGEXP 로 찾으면 뒤에 Ti·SUPER·XT 가 붙은 다른 칩셋까지 걸린다"},
       {"name": "memory_type", "type": "TEXT", "description": "VRAM 종류 (GDDR6, GDDR6X, GDDR7)"},
       {"name": "memory_capacity", "type": "INTEGER", "description": "VRAM 용량, 단위 GB (8~32)"},
       {"name": "length_mm", "type": "INTEGER", "description": "가로 길이, 단위 mm (236~386). 케이스 장착 공간 확인용"},

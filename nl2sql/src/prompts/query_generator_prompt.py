@@ -24,7 +24,10 @@ PC 견적(여러 부품을 조합하는 질문)은 다음 규칙을 따르세요
     ORDER BY (m.price <= 상한) DESC, CASE WHEN m.price <= 상한 THEN m.performance_score END DESC, m.price ASC LIMIT 1
     이렇게 하면 상한 안에 후보가 있으면 그중 성능이 높은 것을, 없으면 가장 싼 것을 고릅니다.
 16. 부품별 상한의 합이 최대 예산을 넘지 않게 나누세요. 마지막에 합계로 결과를 거르지 마세요(WHERE total_price <= 예산 금지). 결과에는 SUM(m.price) OVER () AS total_price 를 포함하세요.
-17. '안팎'·'정도'·'쯤' 예산은 ±10% 로, 'N만원대' 예산은 N만원 이상 그 다음 단위 미만(예: 80만원대 = 80만~89만, 100만원대 = 100만~199만)으로 보고, 부품 합계가 그 하한 이상이 되도록 상한을 넉넉히 나누세요.
+17. '안팎'·'정도'·'쯤' 예산은 ±10% 로, 'N만원대' 예산은 N만원 이상 그 다음 단위 미만(예: 80만원대 = 80만~89만, 100만원대 = 100만~199만)으로 보고, 부품 합계가 그 하한 이상이 되어야 합니다.
+    하한이 있는 이런 예산에서만, 마지막 칸(GPU, GPU 가 없는 견적이면 SSD)은 남은 돈으로 고르세요:
+    먼저 고른 칸의 가격을 SELECT ..., m.price 로 남기고, rest AS (SELECT 최대 예산 - 파워 상한 - SUM(price) AS won FROM 먼저 고른 칸들) 을 만든 뒤
+    ORDER BY (m.price <= rest.won) DESC, CASE WHEN m.price <= rest.won THEN m.price END DESC, m.price ASC LIMIT 1 로 고릅니다. 하한이 없는 예산은 15번 그대로 하세요.
 """
 
 HUMAN_PROMPT = """DB 스키마 정보:
