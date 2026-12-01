@@ -1,0 +1,61 @@
+{
+  "question_file": "docs\\test\\test 15\\test_15_questions.json",
+  "started_at": "2026-12-01T00:07:13",
+  "base_url": "http://localhost:8080",
+  "args": {
+    "question_file": "docs/test/test 15/test_15_questions.json",
+    "only": null,
+    "repeat": 1,
+    "delay": 40.0,
+    "base_url": "http://localhost:8080",
+    "out": "docs/test/test 15/runs/20261201-000713-schema",
+    "report_only": null,
+    "skip_preflight": false,
+    "continue_on_rate_limit": false,
+    "drop_rate_limited": null,
+    "check_gold": false,
+    "user_id": 2,
+    "no_db_check": false,
+    "history_check": null,
+    "other_user_id": null,
+    "groq_keys": null,
+    "start_attempt": 1,
+    "wait_for_keys": false
+  },
+  "git": {
+    "branch": "test/prompt-loop-12",
+    "commit": "857eff0 docs(test): 14차 결과(L3 20/20, 개선용 세트)와 15차 계획(새 질문 20, 프롬프트 고정)",
+    "dirty": [
+      "?? \"docs/\\352\\262\\260\\352\\263\\274\\353\\263\\264\\352\\263\\240\\354\\204\\234_\\354\\203\\230\\355\\224\\214(1).pdf\"",
+      "?? \"docs/\\352\\262\\260\\352\\263\\274\\353\\263\\264\\352\\263\\240\\354\\204\\234_\\354\\203\\230\\355\\224\\214(2).pdf\""
+    ]
+  },
+  "backend": {
+    "health": {
+      "groups": [
+        "liveness",
+        "readiness"
+      ],
+      "status": "UP"
+    },
+    "image_created": "2026-11-29T14:43:24.625267582Z",
+    "confidence_threshold_env": "0.65",
+    "typesafe_key_present": true,
+    "criteria_location_env": null
+  },
+  "nl2sql": {
+    "running": "true",
+    "image_created": "2026-11-30T13:18:34.31428826Z",
+    "llm_model": null,
+    "llm_provider": "cerebras (gpt-oss-120b)",
+    "prompt_mode": "schema"
+  },
+  "file_hashes": {
+    "judge-criteria.yml": "8791ddedb6fe",
+    "schema-summary.txt": "54c62bc24bcd",
+    "schema_docs.json": "a4d04812ccba",
+    "few_shot_examples.json": "21a1b215f795",
+    "chroma.sqlite3": "b5c755295e6c"
+  },
+  "finished_at": "2026-12-01T00:20:55"
+}

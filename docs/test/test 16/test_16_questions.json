@@ -1,0 +1,495 @@
+{
+ "name": "test-16-dev-L3",
+ "description": "Level 3 새 질문 20개. 접미사·제외 조건·예산 하한까지 채점.",
+ "notes": [
+  "N만원대 = N만~(N+10)만 미만, 안팎·정도·쯤 = ±10%"
+ ],
+ "cases": [
+  {
+   "id": "F01",
+   "part": "L3",
+   "level": 3,
+   "question": "인텔 i7 K 모델 (KF, KS 말고)",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id=m.module_id WHERE m.brand='인텔' AND m.name REGEXP 'i7-[0-9]+K( |$)'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F02",
+   "part": "L3",
+   "level": 3,
+   "question": "내장그래픽 없는 라이젠 F 모델",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id=m.module_id WHERE m.brand='AMD' AND m.name REGEXP '[0-9]F( |$)'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F03",
+   "part": "L3",
+   "level": 3,
+   "question": "라이젠 G 시리즈 APU",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id=m.module_id WHERE m.brand='AMD' AND m.name REGEXP '[0-9]GT?( |$)'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F04",
+   "part": "L3",
+   "level": 3,
+   "question": "i5 T 모델",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id=m.module_id WHERE m.brand='인텔' AND m.name REGEXP 'i5-[0-9]+T( |$)'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F05",
+   "part": "L3",
+   "level": 3,
+   "question": "AM5에 꽂는 라이젠7 CPU",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id=m.module_id WHERE c.socket='AM5' AND m.name LIKE '%라이젠7%'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F06",
+   "part": "L3",
+   "level": 3,
+   "question": "RTX 4070 (Ti, SUPER 빼고) 그래픽카드",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN graphic_cards g ON g.module_id=m.module_id WHERE g.chipset='GeForce RTX 4070'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F07",
+   "part": "L3",
+   "level": 3,
+   "question": "RX 7900 XTX 중 320mm 안 넘는 것 싼 순으로 3개",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "eq:3"
+   },
+   "gold": {
+    "sql": "SELECT module_id FROM (SELECT m.module_id, RANK() OVER (ORDER BY m.price ASC) rk FROM modules m JOIN graphic_cards g ON g.module_id=m.module_id WHERE g.chipset='Radeon RX 7900 XTX' AND g.length_mm<=320) t WHERE rk <= 3",
+    "keys": [
+     "module_id"
+    ],
+    "match": "subset"
+   }
+  },
+  {
+   "id": "F08",
+   "part": "L3",
+   "level": 3,
+   "question": "엔트리급 인텔 보드 (H610) 중 DDR5 되는 것",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN main_boards b ON b.module_id=m.module_id WHERE b.chipset='H610' AND b.memory_spec='DDR5'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F09",
+   "part": "L3",
+   "level": 3,
+   "question": "램 네 개 꽂을 수 있는 미니 ITX 아닌 AM5 보드",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN main_boards b ON b.module_id=m.module_id WHERE b.socket='AM5' AND b.memory_slots=4 AND b.form_factor<>'Mini-ITX'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F10",
+   "part": "L3",
+   "level": 3,
+   "question": "B650이나 B850 보드 중 M-ATX",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN main_boards b ON b.module_id=m.module_id WHERE b.chipset IN ('B650','B850') AND b.form_factor='M-ATX'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F11",
+   "part": "L3",
+   "level": 3,
+   "question": "램 한 개짜리 말고 DDR4 16기가",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN rams r ON r.module_id=m.module_id WHERE r.memory_spec='DDR4' AND r.capacity=16 AND r.package_count>=2",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F12",
+   "part": "L3",
+   "level": 3,
+   "question": "DDR5 7000 넘는 64기가 이상 램",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN rams r ON r.module_id=m.module_id WHERE r.memory_spec='DDR5' AND r.clock>7000 AND r.capacity>=64",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F13",
+   "part": "L3",
+   "level": 3,
+   "question": "골드랑 플래티넘 파워 중 850W",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN power p ON p.module_id=m.module_id WHERE p.certification IN ('80PLUS GOLD','80PLUS PLATINUM') AND p.rated_power=850",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F14",
+   "part": "L3",
+   "level": 3,
+   "question": "RTX 4090 돌릴 수 있는 파워 중 제일 싼 골드 3개",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "eq:3"
+   },
+   "gold": {
+    "sql": "SELECT module_id FROM (SELECT m.module_id, RANK() OVER (ORDER BY m.price ASC) rk FROM modules m JOIN power p ON p.module_id=m.module_id WHERE p.module_id IN (SELECT v.power_id FROM v_gpu_power_compat v JOIN graphic_cards y ON y.module_id=v.gpu_id WHERE y.chipset='GeForce RTX 4090') AND p.certification='80PLUS GOLD') t WHERE rk <= 3",
+    "keys": [
+     "module_id"
+    ],
+    "match": "subset"
+   }
+  },
+  {
+   "id": "F15",
+   "part": "L3",
+   "level": 3,
+   "question": "1테라 SSD 중 PCIe 5.0급 아닌 M.2 제품으로 읽기 7000 이상",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN ssds s ON s.module_id=m.module_id WHERE s.form_factor='M.2 2280' AND s.capacity BETWEEN 960 AND 1024 AND s.read_speed>=7000 AND s.read_speed<10000",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F16",
+   "part": "L3",
+   "level": 3,
+   "question": "27인치 OLED 게이밍 모니터",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN monitors o ON o.module_id=m.module_id WHERE o.screen_size>=26.8 AND o.screen_size<28 AND o.panel_type='OLED' AND o.refresh_rate>=144",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "F17",
+   "part": "L3",
+   "level": 3,
+   "question": "120만원 안팎으로 게임용 PC 구성해줘",
+   "intent": "L3",
+   "expected_verdicts": [
+    "recommendation"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "build_checks": {
+    "budget_max": 1320000,
+    "require": [
+     "CPU",
+     "MAINBOARD",
+     "RAM",
+     "SSD",
+     "POWER",
+     "GPU"
+    ],
+    "budget_min": 1080000
+   }
+  },
+  {
+   "id": "F18",
+   "part": "L3",
+   "level": 3,
+   "question": "90만원대로 배그용 컴퓨터 맞춰줘",
+   "intent": "L3",
+   "expected_verdicts": [
+    "recommendation"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "build_checks": {
+    "budget_max": 999999,
+    "require": [
+     "CPU",
+     "MAINBOARD",
+     "RAM",
+     "SSD",
+     "POWER",
+     "GPU"
+    ],
+    "budget_min": 900000
+   }
+  },
+  {
+   "id": "F19",
+   "part": "L3",
+   "level": 3,
+   "question": "200만원 정도로 영상편집 컴퓨터, 인텔로",
+   "intent": "L3",
+   "expected_verdicts": [
+    "recommendation"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero",
+    "must": [
+     "인텔"
+    ]
+   },
+   "build_checks": {
+    "budget_max": 2200000,
+    "require": [
+     "CPU",
+     "MAINBOARD",
+     "RAM",
+     "SSD",
+     "POWER",
+     "GPU"
+    ],
+    "budget_min": 1800000
+   }
+  },
+  {
+   "id": "F20",
+   "part": "L3",
+   "level": 3,
+   "question": "50만원쯤으로 사무용, 그래픽카드 없이",
+   "intent": "L3",
+   "expected_verdicts": [
+    "recommendation"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero",
+    "must": [
+     "has_graphics",
+     "has_video_output"
+    ]
+   },
+   "build_checks": {
+    "budget_max": 550000,
+    "require": [
+     "CPU",
+     "MAINBOARD",
+     "RAM",
+     "SSD",
+     "POWER"
+    ],
+    "budget_min": 450000
+   }
+  }
+ ]
+}

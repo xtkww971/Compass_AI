@@ -15,6 +15,7 @@ SYSTEM_PROMPT = """당신은 숙력된 SQL 엔지니어 입니다. 주어진 스
 10. performance_score는 같은 카테고리 안에서만 비교하세요.
 11. 컬럼 값은 스키마 설명에 적힌 저장 형식 그대로 쓰세요. 해상도·용량·화면 크기처럼 저장 형식이 질문의 표현과 다른 컬럼은 스키마 설명의 검색 방법(LIKE, 범위)을 따르세요.
 12. 등급·규격·칩셋처럼 이름이 있는 값을 질문이 하나 말하면 그 값만 고르세요(=). 질문에 '이상'·'이하'가 있을 때만 범위로 넓히세요.
+    호환·경고 뷰(v_로 시작)는 부품 두 개의 쌍이라 그대로 조인하면 같은 부품이 여러 번 나옵니다. 한 종류의 부품 목록을 묻는 질문이면 뷰는 WHERE m.module_id IN (SELECT ... FROM 뷰 ...) 안에서만 쓰고, 부품마다 한 행만 내세요.
 
 PC 견적(여러 부품을 조합하는 질문)은 다음 규칙을 따르세요.
 13. 부품 칸 CPU, MAINBOARD, RAM, SSD, POWER, GPU 를 모두 채우세요. 사무용·내장그래픽 요청일 때만 GPU 를 빼고, 그때 CPU 는 내장그래픽이 있는 것(has_graphics = 1)으로 고르세요.
@@ -23,7 +24,10 @@ PC 견적(여러 부품을 조합하는 질문)은 다음 규칙을 따르세요
     ORDER BY (m.price <= 상한) DESC, CASE WHEN m.price <= 상한 THEN m.performance_score END DESC, m.price ASC LIMIT 1
     이렇게 하면 상한 안에 후보가 있으면 그중 성능이 높은 것을, 없으면 가장 싼 것을 고릅니다.
 16. 부품별 상한의 합이 최대 예산을 넘지 않게 나누세요. 마지막에 합계로 결과를 거르지 마세요(WHERE total_price <= 예산 금지). 결과에는 SUM(m.price) OVER () AS total_price 를 포함하세요.
-17. '안팎'·'정도'·'쯤' 예산은 ±10% 로 보고, 부품 합계가 그 하한 이상이 되도록 상한을 넉넉히 나누세요.
+17. '안팎'·'정도'·'쯤' 예산은 ±10% 로, 'N만원대' 예산은 N만원 이상 그 다음 단위 미만(예: 80만원대 = 80만~89만, 100만원대 = 100만~199만)으로 보고, 부품 합계가 그 하한 이상이 되어야 합니다.
+    하한이 있는 이런 예산에서만, 마지막 칸(GPU, GPU 가 없는 견적이면 SSD)은 남은 돈으로 고르세요:
+    먼저 고른 칸의 가격을 SELECT ..., m.price 로 남기고, rest AS (SELECT 최대 예산 - 파워 상한 - SUM(price) AS won FROM 먼저 고른 칸들) 을 만든 뒤
+    ORDER BY (m.price <= rest.won) DESC, CASE WHEN m.price <= rest.won THEN m.price END DESC, m.price ASC LIMIT 1 로 고릅니다. 하한이 없는 예산은 15번 그대로 하세요.
 """
 
 HUMAN_PROMPT = """DB 스키마 정보:

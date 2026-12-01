@@ -1,0 +1,734 @@
+{
+ "name": "holdout-final",
+ "description": "Level 2 10 + Level 3 20, 보강만. 마지막에 1회만 실행. 개선에 쓰지 않는다",
+ "notes": [
+  "게이밍=144Hz 이상, 하이엔드=X·Z 칩셋, PCIe 5.0급=읽기 10000 이상, 가성비=performance_score/price 로 정답을 정했다.",
+  "정답과 채점 기준은 회차가 바뀌어도 고치지 않는다."
+ ],
+ "cases": [
+  {
+   "id": "H01",
+   "part": "L2",
+   "level": 2,
+   "question": "ASUS X870E 메인보드 가격 낮은 순",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN main_boards b ON b.module_id=m.module_id WHERE m.brand='ASUS' AND b.chipset='X870E'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H02",
+   "part": "L2",
+   "level": 2,
+   "question": "24스레드 이상 CPU 중 가장 싼 5개",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "eq:5"
+   },
+   "gold": {
+    "sql": "SELECT module_id FROM (SELECT m.module_id, RANK() OVER (ORDER BY m.price ASC) rk FROM modules m JOIN cpus c ON c.module_id=m.module_id WHERE c.threads>=24) t WHERE rk <= 5",
+    "keys": [
+     "module_id"
+    ],
+    "match": "subset"
+   }
+  },
+  {
+   "id": "H03",
+   "part": "L2",
+   "level": 2,
+   "question": "라이젠5 5600과 호환되는 메인보드 중 가장 비싼 3개",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "eq:3"
+   },
+   "gold": {
+    "sql": "SELECT module_id FROM (SELECT m.module_id, RANK() OVER (ORDER BY m.price DESC) rk FROM modules m JOIN main_boards b ON b.module_id=m.module_id WHERE b.module_id IN (SELECT v.board_id FROM v_cpu_board_compat v JOIN modules x ON x.module_id=v.cpu_id WHERE x.name='AMD 라이젠5 5600') AND 1=1) t WHERE rk <= 3",
+    "keys": [
+     "module_id"
+    ],
+    "match": "subset"
+   }
+  },
+  {
+   "id": "H04",
+   "part": "L2",
+   "level": 2,
+   "question": "HDD 회전수별 평균 가격",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT DISTINCT h.rpm FROM modules m JOIN hdds h ON h.module_id=m.module_id WHERE 1=1",
+    "keys": [
+     "rpm"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H05",
+   "part": "L2",
+   "level": 2,
+   "question": "DDR5 램의 제조사별 개수",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT DISTINCT m.brand FROM modules m JOIN rams r ON r.module_id=m.module_id WHERE r.memory_spec='DDR5'",
+    "keys": [
+     "brand"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H06",
+   "part": "L2",
+   "level": 2,
+   "question": "QHD 모니터 평균 가격보다 싼 QHD 모니터",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN monitors o ON o.module_id=m.module_id WHERE o.resolution LIKE 'QHD%' AND m.price<(SELECT AVG(m2.price) FROM modules m2 JOIN monitors o2 ON o2.module_id=m2.module_id WHERE o2.resolution LIKE 'QHD%')",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H07",
+   "part": "L2",
+   "level": 2,
+   "question": "H610 보드에 꽂으면 W4 경고가 나는 CPU",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT DISTINCT w.cpu_id FROM v_cpu_board_warnings w JOIN main_boards b ON b.module_id=w.board_id WHERE b.chipset='H610' AND w.warning_code='W4'",
+    "keys": [
+     "module_id",
+     "cpu_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H08",
+   "part": "L2",
+   "level": 2,
+   "question": "램 2개 꽂았을 때 DDR4 3200까지 지원하는 CPU",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT DISTINCT cpu_id FROM cpu_memory_clocks WHERE memory_spec='DDR4' AND max_clock_2dimm>=3200",
+    "keys": [
+     "module_id",
+     "cpu_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H09",
+   "part": "L2",
+   "level": 2,
+   "question": "1000W 이상 파워 중 W당 가격이 가장 싼 5개",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "eq:5"
+   },
+   "gold": {
+    "sql": "SELECT module_id FROM (SELECT m.module_id, RANK() OVER (ORDER BY m.price/p.rated_power ASC) rk FROM modules m JOIN power p ON p.module_id=m.module_id WHERE p.rated_power>=1000) t WHERE rk <= 5",
+    "keys": [
+     "module_id"
+    ],
+    "match": "subset"
+   }
+  },
+  {
+   "id": "H10",
+   "part": "L2",
+   "level": 2,
+   "question": "패널 종류별 4K 모니터 개수",
+   "intent": "L2",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT DISTINCT o.panel_type FROM modules m JOIN monitors o ON o.module_id=m.module_id WHERE o.resolution LIKE '%3840x2160%'",
+    "keys": [
+     "panel_type"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H11",
+   "part": "L3",
+   "level": 3,
+   "question": "32인치 게이밍 모니터 중 가장 싼 3개",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "eq:3"
+   },
+   "gold": {
+    "sql": "SELECT module_id FROM (SELECT m.module_id, RANK() OVER (ORDER BY m.price ASC) rk FROM modules m JOIN monitors o ON o.module_id=m.module_id WHERE o.screen_size>=31.8 AND o.screen_size<33 AND o.refresh_rate>=144) t WHERE rk <= 3",
+    "keys": [
+     "module_id"
+    ],
+    "match": "subset"
+   }
+  },
+  {
+   "id": "H12",
+   "part": "L3",
+   "level": 3,
+   "question": "돈값 하는 CPU 3개",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "eq:3"
+   },
+   "gold": {
+    "sql": "SELECT module_id FROM (SELECT m.module_id, RANK() OVER (ORDER BY CAST(m.performance_score AS DECIMAL(30,12))/m.price DESC) rk FROM modules m JOIN cpus c ON c.module_id=m.module_id WHERE m.price>0) t WHERE rk <= 3",
+    "keys": [
+     "module_id"
+    ],
+    "match": "subset"
+   }
+  },
+  {
+   "id": "H13",
+   "part": "L3",
+   "level": 3,
+   "question": "하이엔드급 LGA1700 메인보드",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN main_boards b ON b.module_id=m.module_id WHERE b.socket='LGA1700' AND b.chipset LIKE 'Z%'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H14",
+   "part": "L3",
+   "level": 3,
+   "question": "PCIe 5.0급 4TB SSD",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN ssds s ON s.module_id=m.module_id WHERE s.read_speed>=10000 AND s.capacity BETWEEN 3840 AND 4096",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H15",
+   "part": "L3",
+   "level": 3,
+   "question": "인텔 KF 모델 CPU",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id=m.module_id WHERE m.brand='인텔' AND m.name REGEXP '[0-9]KF( |$)'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H16",
+   "part": "L3",
+   "level": 3,
+   "question": "RTX 5080에 쓸 수 있는 골드 이상 파워 중 싼 3개",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "eq:3"
+   },
+   "gold": {
+    "sql": "SELECT module_id FROM (SELECT m.module_id, RANK() OVER (ORDER BY m.price ASC) rk FROM modules m JOIN power p ON p.module_id=m.module_id WHERE p.module_id IN (SELECT v.power_id FROM v_gpu_power_compat v JOIN graphic_cards y ON y.module_id=v.gpu_id WHERE y.chipset='GeForce RTX 5080') AND p.certification IN ('80PLUS GOLD','80PLUS PLATINUM','80PLUS TITANIUM')) t WHERE rk <= 3",
+    "keys": [
+     "module_id"
+    ],
+    "match": "subset"
+   }
+  },
+  {
+   "id": "H17",
+   "part": "L3",
+   "level": 3,
+   "question": "500기가 SSD 중 읽기 5000 이상",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN ssds s ON s.module_id=m.module_id WHERE s.capacity BETWEEN 480 AND 512 AND s.read_speed>=5000",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H18",
+   "part": "L3",
+   "level": 3,
+   "question": "울트라와이드 모니터 중 165Hz 이상",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN monitors o ON o.module_id=m.module_id WHERE o.aspect_ratio IN ('21:9','32:9') AND o.refresh_rate>=165",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H19",
+   "part": "L3",
+   "level": 3,
+   "question": "DP 2.1a 되는 그래픽카드",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN graphic_cards g ON g.module_id=m.module_id WHERE g.ports LIKE '%DP 2.1a%'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H20",
+   "part": "L3",
+   "level": 3,
+   "question": "라이젠7 X3D CPU",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id=m.module_id WHERE m.name LIKE '%라이젠7%X3D%'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H21",
+   "part": "L3",
+   "level": 3,
+   "question": "플래티넘 미만 등급 파워 중 1000W 이상",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN power p ON p.module_id=m.module_id WHERE p.certification NOT IN ('80PLUS PLATINUM','80PLUS TITANIUM') AND p.rated_power>=1000",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H22",
+   "part": "L3",
+   "level": 3,
+   "question": "i5-12600K랑 맞는 보드 중 경고 없는 것",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN main_boards b ON b.module_id=m.module_id WHERE b.module_id IN (SELECT v.board_id FROM v_cpu_board_compat v JOIN modules x ON x.module_id=v.cpu_id WHERE x.name='인텔 코어 i5-12600K') AND b.module_id NOT IN (SELECT w.board_id FROM v_cpu_board_warnings w JOIN modules z ON z.module_id=w.cpu_id WHERE z.name='인텔 코어 i5-12600K')",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H23",
+   "part": "L3",
+   "level": 3,
+   "question": "DDR4 16기가 두 개짜리 키트 램 (합계 32기가)",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN rams r ON r.module_id=m.module_id WHERE r.memory_spec='DDR4' AND r.capacity=32 AND r.package_count=2",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H24",
+   "part": "L3",
+   "level": 3,
+   "question": "2K OLED 모니터",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN monitors o ON o.module_id=m.module_id WHERE o.resolution='QHD (2560x1440)' AND o.panel_type='OLED'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H25",
+   "part": "L3",
+   "level": 3,
+   "question": "지포스 40 시리즈 중 VRAM 12기가 이상",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN graphic_cards g ON g.module_id=m.module_id WHERE g.chipset LIKE 'GeForce RTX 40%' AND g.memory_capacity>=12",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H26",
+   "part": "L3",
+   "level": 3,
+   "question": "RTX 5070 Ti에 충분한 SFX 파워",
+   "intent": "L3",
+   "expected_verdicts": [
+    "answerable"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "gold": {
+    "sql": "SELECT m.module_id FROM modules m JOIN power p ON p.module_id=m.module_id WHERE p.module_id IN (SELECT v.power_id FROM v_gpu_power_compat v JOIN graphic_cards y ON y.module_id=v.gpu_id WHERE y.chipset='GeForce RTX 5070 Ti') AND p.form_factor='SFX'",
+    "keys": [
+     "module_id"
+    ],
+    "match": "set"
+   }
+  },
+  {
+   "id": "H27",
+   "part": "L3",
+   "level": 3,
+   "question": "140만원으로 롤이랑 배그 할 컴퓨터 맞춰줘",
+   "intent": "L3",
+   "expected_verdicts": [
+    "recommendation"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero"
+   },
+   "build_checks": {
+    "budget_max": 1400000,
+    "require": [
+     "CPU",
+     "MAINBOARD",
+     "RAM",
+     "SSD",
+     "POWER",
+     "GPU"
+    ]
+   }
+  },
+  {
+   "id": "H28",
+   "part": "L3",
+   "level": 3,
+   "question": "인텔 CPU에 지포스로 190만원 견적",
+   "intent": "L3",
+   "expected_verdicts": [
+    "recommendation"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero",
+    "must": [
+     "인텔",
+     "GeForce"
+    ]
+   },
+   "build_checks": {
+    "budget_max": 1900000,
+    "require": [
+     "CPU",
+     "MAINBOARD",
+     "RAM",
+     "SSD",
+     "POWER",
+     "GPU"
+    ]
+   }
+  },
+  {
+   "id": "H29",
+   "part": "L3",
+   "level": 3,
+   "question": "55만원 문서 작업용 PC, 그래픽카드 없이",
+   "intent": "L3",
+   "expected_verdicts": [
+    "recommendation"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero",
+    "must": [
+     "has_graphics",
+     "has_video_output"
+    ]
+   },
+   "build_checks": {
+    "budget_max": 550000,
+    "require": [
+     "CPU",
+     "MAINBOARD",
+     "RAM",
+     "SSD",
+     "POWER"
+    ]
+   }
+  },
+  {
+   "id": "H30",
+   "part": "L3",
+   "level": 3,
+   "question": "AM5 보드에 램 32GB로 150만원 견적",
+   "intent": "L3",
+   "expected_verdicts": [
+    "recommendation"
+   ],
+   "expected_outcomes": [
+    "pass"
+   ],
+   "sql_checks": {
+    "rows": "nonzero",
+    "must": [
+     "AM5"
+    ],
+    "must_any": [
+     [
+      "capacity\\s*>=\\s*32",
+      "capacity\\s*=\\s*32"
+     ]
+    ]
+   },
+   "build_checks": {
+    "budget_max": 1500000,
+    "require": [
+     "CPU",
+     "MAINBOARD",
+     "RAM",
+     "SSD",
+     "POWER",
+     "GPU"
+    ]
+   }
+  }
+ ]
+}

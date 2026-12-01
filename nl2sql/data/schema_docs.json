@@ -13,7 +13,7 @@
     "columns": [
       {"name": "module_id", "type": "INTEGER", "description": "부품 고유 번호, PK. 모든 상세 테이블이 이 값을 PK 겸 FK로 참조"},
       {"name": "category_id", "type": "INTEGER", "description": "카테고리 번호, categories.category_id 참조"},
-      {"name": "name", "type": "TEXT", "description": "제품명. 예: AMD 라이젠5 5세대 7500F"},
+      {"name": "name", "type": "TEXT", "description": "제품명. CPU 는 한글 시리즈 이름 + 모델명으로 저장: 'AMD 라이젠5 7600', 'AMD 라이젠9 9950X3D', '인텔 코어 i5-14600K'. 'Ryzen'·'Intel' 같은 영문은 들어 있지 않으므로 영문으로 찾으면 0행이다(라이젠은 LIKE '%라이젠%'). 시리즈와 접미사 사이에 모델 번호가 들어가므로 두 낱말은 LIKE 하나로 붙이지 말고 조건을 나눈다. 접미사(K, KF, KS, F, T, X, XT, G, X3D 등)는 모델 번호 바로 뒤에 붙고 그 뒤는 공백이거나 이름 끝이다. 접미사로 고를 때 LIKE '%T%' 처럼 쓰면 다른 글자에 걸리므로 REGEXP 로 번호 뒤를 확인한다: 예) XT 모델 → m.name REGEXP '[0-9]XT( |$)'. 이 방법은 CPU 이름에만 쓴다"},
       {"name": "brand", "type": "TEXT", "description": "제품을 만든 회사. 예: CPU 'AMD'·'인텔', SSD 'Western Digital'·'삼성전자', HDD 'Seagate'. 그래픽카드·메인보드의 brand 는 보드 제조사('ASUS', 'MSI', 'GIGABYTE' 등)이고, 그래픽카드 칩셋 회사(NVIDIA·AMD·인텔)는 brand 가 아니라 graphic_cards.chipset 으로 찾는다"},
       {"name": "price", "type": "INTEGER", "description": "최저가. 원 단위 정수 (150만원 → 1500000). 0 이상"},
       {"name": "performance_score", "type": "INTEGER", "description": "성능 점수. 클수록 좋음. 카테고리마다 지표·단위가 달라 반드시 같은 category_id 안에서만 비교·정렬 (CPU 점수와 GPU 점수 비교 불가). CPU=PassMark CPU Mark(약 2만~5만), GPU=PassMark G3D Mark(약 1.6만~3.5만), SSD·HDD=PassMark Disk Rating(같은 척도, SSD 약 4천~5만, HDD 약 1천~3천), RAM=이론 대역폭 MB/s, POWER=80PLUS 효율 %(80~94), MONITOR=초당 픽셀 수 Mpx/s, MAINBOARD=항상 NULL. '성능 좋은', '빠른' 질문에 사용"},
@@ -45,7 +45,7 @@
       {"name": "memory_slots", "type": "INTEGER", "description": "메모리 슬롯 개수 (2 또는 4)"},
       {"name": "max_memory_gb", "type": "INTEGER", "description": "보드가 지원하는 최대 메모리 총 용량, 단위 GB (64, 96, 128, 192, 256). 모르면 NULL. 램 총 용량(capacity × 수량)이 이 값 이하여야 함"},
       {"name": "has_video_output", "type": "BIT", "description": "보드 후면 영상 출력 단자(HDMI/DP) 유무 (1=있음, 0=없음). 모르면 NULL. 그래픽카드 없이 내장 그래픽을 쓰려면 1이어야 함"},
-      {"name": "chipset", "type": "TEXT", "description": "칩셋명, chipsets.chipset 참조. AMD AM5: A620, B840, B650, B650E, B850, X670, X670E, X870, X870E / AMD AM4: A520, B450, B550, X570 / 인텔 LGA1700: H610, B660, B760, H670, H770, Z690, Z790"}
+      {"name": "chipset", "type": "TEXT", "description": "칩셋명, chipsets.chipset 참조. AMD AM5: A620, B840, B650, B650E, B850, X670, X670E, X870, X870E / AMD AM4: A520, B450, B550, X570 / 인텔 LGA1700: H610, B660, B760, H670, H770, Z690, Z790. '하이엔드·고급형' 은 제조사 최상위 칩셋인 X 계열(AMD)·Z 계열(인텔)을 뜻한다: chipset LIKE 'X%' OR chipset LIKE 'Z%'. 메인보드는 performance_score 가 없어 등급을 점수로 정하지 않는다"}
     ]
   },
   {
@@ -64,7 +64,7 @@
     "description": "그래픽카드 상세 정보",
     "columns": [
       {"name": "module_id", "type": "INTEGER", "description": "부품 번호, PK, modules.module_id 참조"},
-      {"name": "chipset", "type": "TEXT", "description": "칩셋 그룹. 칩셋 회사 접두어를 포함해 저장: 'GeForce RTX 5070'(NVIDIA), 'Radeon RX 7800 XT'(AMD), 'Intel Arc B580'(인텔). 지포스·라데온·인텔 Arc 처럼 칩셋 회사로 묻는 질문은 brand 가 아니라 이 컬럼으로 찾는다"},
+      {"name": "chipset", "type": "TEXT", "description": "칩셋 그룹. 칩셋 회사 접두어를 포함해 저장: 'GeForce RTX 5070'(NVIDIA), 'Radeon RX 7800 XT'(AMD), 'Intel Arc B580'(인텔). 지포스·라데온·인텔 Arc 처럼 칩셋 회사로 묻는 질문은 brand 가 아니라 이 컬럼으로 찾는다. 칩셋 하나를 말하면 = 로 찾는다 (= 'GeForce RTX 4080 SUPER'). LIKE·REGEXP 로 찾으면 뒤에 Ti·SUPER·XT 가 붙은 다른 칩셋까지 걸린다"},
       {"name": "memory_type", "type": "TEXT", "description": "VRAM 종류 (GDDR6, GDDR6X, GDDR7)"},
       {"name": "memory_capacity", "type": "INTEGER", "description": "VRAM 용량, 단위 GB (8~32)"},
       {"name": "length_mm", "type": "INTEGER", "description": "가로 길이, 단위 mm (236~386). 케이스 장착 공간 확인용"},
@@ -93,7 +93,7 @@
       {"name": "module_id", "type": "INTEGER", "description": "부품 번호, PK, modules.module_id 참조"},
       {"name": "form_factor", "type": "TEXT", "description": "규격 (M.2 2280, 2.5인치)"},
       {"name": "capacity", "type": "INTEGER", "description": "용량, 단위 GB. 같은 표기 용량이 제품마다 다르게 저장됨. 용량 급: 240~256, 480~512, 960~1024, 1920~2048, 3840~4096. 'N GB'·'N TB' 조건은 = 로 찾지 말고 그 용량이 속한 급 전체를 BETWEEN 으로 찾는다 (예: 500GB·512GB → BETWEEN 480 AND 512, 256GB → BETWEEN 240 AND 256, 1TB → BETWEEN 960 AND 1024, 2TB → BETWEEN 1920 AND 2048). '이상'·'이하'는 급의 끝값을 쓴다 (예: 1TB 이상 → capacity >= 960, 512GB 이하 → capacity <= 512)"},
-      {"name": "read_speed", "type": "INTEGER", "description": "순차 읽기 속도, 단위 MB/s (560~14900)"},
+      {"name": "read_speed", "type": "INTEGER", "description": "순차 읽기 속도, 단위 MB/s (560~14900). PCIe 세대 컬럼은 없고 제품명에도 없으므로 세대는 이 값으로 판단한다: PCIe 5.0 급은 10000 이상"},
       {"name": "write_speed", "type": "INTEGER", "description": "순차 쓰기 속도, 단위 MB/s (340~14000)"}
     ]
   },
@@ -116,7 +116,7 @@
       {"name": "screen_size", "type": "DECIMAL(3,1)", "description": "화면 크기, 단위 인치 (23.8~55.0, 소수 한 자리). 'N인치' 제품 중 소수 크기로 저장된 것이 있다 (23.8·24.5 → 24인치급). 'N인치' 조건은 = 로 찾지 말고 screen_size >= N - 0.2 AND screen_size < N + 1 로 찾는다 (예: 24인치 → screen_size >= 23.8 AND screen_size < 25, 27인치 → screen_size >= 26.8 AND screen_size < 28). 'N인치 이상'은 screen_size >= N - 0.2 로 찾는다"},
       {"name": "resolution", "type": "TEXT", "description": "해상도. '이름 (가로x세로)' 형식으로 저장: 'FHD (1920x1080)', 'WFHD (2560x1080)', 'QHD (2560x1440)', 'WQHD (3440x1440)', '4K UHD (3840x2160)', 'DQHD (5120x1440)'. resolution = '3840x2160' 처럼 쓰면 0행이 되므로 resolution LIKE '%3840x2160%' 처럼 가로x세로로 찾는다. 4K/UHD → 3840x2160, QHD → 2560x1440, FHD → 1920x1080"},
       {"name": "panel_type", "type": "TEXT", "description": "패널 종류 (IPS, VA, OLED, TN)"},
-      {"name": "refresh_rate", "type": "INTEGER", "description": "주사율, 단위 Hz (60~500)"},
+      {"name": "refresh_rate", "type": "INTEGER", "description": "주사율, 단위 Hz (60~500). '게이밍 모니터' 는 144 이상으로 본다 (제품명에서 '게이밍' 을 찾지 않는다)"},
       {"name": "aspect_ratio", "type": "TEXT", "description": "화면 비율 (16:9, 21:9, 32:9)"}
     ]
   },
